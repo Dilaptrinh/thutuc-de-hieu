@@ -1,9 +1,9 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import AdminApp from '../../../components/admin/AdminApp.tsx';
-import { getApiPublicUrl } from '../../../lib/server-env';
+import { getApiPublicUrl, getRequestHostname } from '../../../lib/server-env';
 
-const apiBaseUrl = getApiPublicUrl();
+const apiBaseUrl = getApiPublicUrl(getRequestHostname(Astro.request));
 const code = Astro.params.code ?? "";
 ---
 

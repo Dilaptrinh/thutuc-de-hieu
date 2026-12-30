@@ -1,6 +1,6 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
-import { getCoreEnv } from './config/env.js';
+import { getCoreEnv, getLanIpv4Addresses } from './config/env.js';
 import { closeDatabase } from './db/index.js';
 import { runMigrations } from './db/migrate.js';
 
@@ -10,8 +10,13 @@ async function main(): Promise<void> {
   console.log('[be] Migration hoàn tất. Khởi động API...');
 
   const app = createApp();
-  const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
-    console.log(`[be] API đang nghe tại http://localhost:${info.port}`);
+  // Bind 0.0.0.0 để điện thoại trong cùng LAN gọi được API khi dev; production chỉ truy cập qua Docker network.
+  const hostname = process.env.API_HOST?.trim() || '0.0.0.0';
+  const server = serve({ fetch: app.fetch, port: env.PORT, hostname }, (info) => {
+    console.log(`[be] API đang nghe tại http://localhost:${info.port} (bind ${hostname})`);
+    for (const address of getLanIpv4Addresses()) {
+      console.log(`[be] LAN: http://${address}:${info.port}`);
+    }
   });
 
   let shuttingDown = false;

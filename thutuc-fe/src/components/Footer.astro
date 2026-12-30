@@ -11,40 +11,48 @@ const disclaimer = settings.disclaimer || 'Công cụ cộng đồng hỗ trợ 
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-20 border-t border-line bg-surface">
+<footer class="mt-20 bg-ink text-white">
   <div class="wrap grid gap-10 py-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
     <div class="max-w-2xl">
-      <p class="font-semibold text-ink">{disclaimer}</p>
-      {settings.footer?.text && <p class="mt-2 text-[0.95rem] text-ink-soft">{settings.footer.text}</p>}
-      {settings.footer?.note && <p class="mt-2 text-[0.9rem] text-muted">{settings.footer.note}</p>}
-      {settings.contact?.note && <p class="mt-4 text-[0.9rem] text-muted">{settings.contact.note}</p>}
+      <p class="font-bold text-white">{disclaimer}</p>
+      {settings.footer?.text && <p class="mt-2 text-[0.92rem] text-[#c7d0de]">{settings.footer.text}</p>}
+      {settings.footer?.note && <p class="mt-2 text-[0.88rem] text-[#9fb0c7]">{settings.footer.note}</p>}
+      {settings.contact?.note && <p class="mt-4 text-[0.88rem] text-[#9fb0c7]">{settings.contact.note}</p>}
       {settings.contact?.email && (
-        <p class="mt-1 text-[0.9rem]">
-          Email: <a class="link-accent" href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a>
+        <p class="mt-1 text-[0.88rem]">
+          Email:{' '}
+          <a class="font-semibold text-highlight underline" href={`mailto:${settings.contact.email}`}>
+            {settings.contact.email}
+          </a>
         </p>
       )}
     </div>
     <nav aria-label="Liên kết chân trang">
-      <ul class="space-y-2 text-[0.95rem]">
+      <ul class="space-y-2 text-[0.93rem]">
         {
           footerPages.map((page) => (
             <li>
-              <a class="text-ink-soft no-underline hover:text-accent" href={`/trang/${page.slug}`}>
+              <a class="text-[#c7d0de] no-underline hover:text-white hover:underline" href={`/trang/${page.slug}`}>
                 {page.title}
               </a>
             </li>
           ))
         }
         <li>
-          <a class="text-ink-soft no-underline hover:text-accent" href="https://dichvucong.gov.vn/tra-cuu-thu-tuc" target="_blank" rel="noopener noreferrer">
+          <a
+            class="text-[#c7d0de] no-underline hover:text-white hover:underline"
+            href="https://dichvucong.gov.vn/tra-cuu-thu-tuc"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Cổng Dịch vụ công quốc gia
           </a>
         </li>
       </ul>
     </nav>
   </div>
-  <div class="border-t border-line">
-    <div class="wrap py-5 text-[0.85rem] text-muted">
+  <div class="border-t border-white/15">
+    <div class="wrap py-5 text-[0.82rem] text-[#9fb0c7]">
       © {year} {siteName} — công cụ cộng đồng, không thuộc cơ quan nhà nước.
     </div>
   </div>

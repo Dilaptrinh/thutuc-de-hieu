@@ -1,7 +1,20 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
+
+/** Danh sách IPv4 LAN (không phải loopback) của máy đang chạy — dùng cho dev LAN và log khởi động. */
+export function getLanIpv4Addresses(): string[] {
+  const addresses: string[] = [];
+  for (const entries of Object.values(os.networkInterfaces())) {
+    for (const entry of entries ?? []) {
+      const family = entry.family as string | number;
+      if ((family === 'IPv4' || family === 4) && !entry.internal) addresses.push(entry.address);
+    }
+  }
+  return [...new Set(addresses)];
+}
 
 let envFilesLoaded = false;
 
@@ -165,6 +178,11 @@ export function getAllowedOrigins(): string[] {
   if (nodeEnv !== 'production') {
     origins.add('http://localhost:4321');
     origins.add('http://127.0.0.1:4321');
+    // Cho phép điện thoại/thiết bị khác trong cùng mạng LAN mở FE qua IP máy tính (dev/demo local).
+    const fePort = process.env.FE_PORT?.trim() || '4321';
+    for (const address of getLanIpv4Addresses()) {
+      origins.add(`http://${address}:${fePort}`);
+    }
   }
   return [...origins];
 }

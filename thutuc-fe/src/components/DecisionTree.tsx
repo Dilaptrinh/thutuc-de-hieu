@@ -20,12 +20,21 @@ interface Props {
 
 export default function DecisionTree({ nodeId, node, history, onAnswer, onBack, onRestart }: Props) {
   const chosenLabels = history.map((entry) => entry.label).join(' → ');
+  const scrollToChecklist = (): void => {
+    const el = document.getElementById('to-khai');
+    el?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  };
 
   if (node.kind === 'question') {
     return (
-      <section className="surface p-6 sm:p-8" aria-labelledby="tree-prompt">
-        <p className="text-[0.9rem] font-semibold text-accent">Câu hỏi {history.length + 1}</p>
-        <h2 id="tree-prompt" className="mt-2 text-[1.55rem] font-bold sm:text-[1.8rem]">
+      <section className="sheet p-5 sm:p-8" aria-labelledby="tree-prompt">
+        <p className="flex items-center gap-2 text-[0.86rem] font-bold text-accent">
+          <span aria-hidden="true" className="inline-flex h-5 min-w-5 items-center justify-center rounded-[3px] bg-accent px-1 text-[0.74rem] font-extrabold text-white">
+            {history.length + 1}
+          </span>
+          Câu hỏi
+        </p>
+        <h2 id="tree-prompt" className="mt-2.5 text-[1.45rem] font-extrabold sm:text-[1.8rem]">
           {node.prompt}
         </h2>
         {node.help_text && <p className="mt-3 max-w-2xl text-[0.97rem] text-ink-soft">{node.help_text}</p>}
@@ -57,20 +66,20 @@ export default function DecisionTree({ nodeId, node, history, onAnswer, onBack, 
 
   const portalUrl = safeHttpUrl(node.online_portal_url);
   return (
-    <section className="surface p-6 sm:p-8" aria-labelledby="tree-result">
-      <p className="text-[0.9rem] font-semibold text-accent">Kết quả</p>
-      <h2 id="tree-result" className="mt-2 text-[1.35rem] font-bold sm:text-[1.55rem]">
+    <section className="sheet p-5 sm:p-8" aria-labelledby="tree-result">
+      <p className="text-[0.86rem] font-bold text-accent">Kết quả</p>
+      <h2 id="tree-result" className="mt-2 text-[1.3rem] font-extrabold sm:text-[1.6rem]">
         {node.summary}
       </h2>
 
-      <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-sm bg-paper px-4 py-3">
-          <dt className="text-[0.85rem] text-muted">Phí, lệ phí</dt>
-          <dd className="mt-1 font-medium">{node.estimated_fee}</dd>
+      <dl className="mt-6 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-[4px] border border-line bg-paper px-4 py-3">
+          <dt className="text-[0.82rem] font-semibold text-muted">Phí, lệ phí</dt>
+          <dd className="mt-1 font-semibold">{node.estimated_fee}</dd>
         </div>
-        <div className="rounded-sm bg-paper px-4 py-3">
-          <dt className="text-[0.85rem] text-muted">Thời hạn giải quyết</dt>
-          <dd className="mt-1 font-medium">{node.processing_time}</dd>
+        <div className="rounded-[4px] border border-line bg-paper px-4 py-3">
+          <dt className="text-[0.82rem] font-semibold text-muted">Thời hạn giải quyết</dt>
+          <dd className="mt-1 font-semibold">{node.processing_time}</dd>
         </div>
       </dl>
 
@@ -100,7 +109,10 @@ export default function DecisionTree({ nodeId, node, history, onAnswer, onBack, 
             Bạn đã chọn: <span className="font-medium text-ink-soft">{chosenLabels}</span>
           </p>
         )}
-        <div className="mt-3 flex flex-wrap gap-3">
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="btn btn-secondary btn-small" onClick={scrollToChecklist}>
+            Xem tờ khai
+          </button>
           {history.length > 0 && (
             <button type="button" className="btn btn-secondary btn-small" onClick={onBack}>
               Quay lại

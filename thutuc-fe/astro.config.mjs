@@ -9,10 +9,12 @@ export default defineConfig({
   integrations: [react()],
   devToolbar: { enabled: false },
   server: {
-    host: '127.0.0.1',
+    host: '0.0.0.0',
     port: 4321,
   },
   vite: {
     plugins: [tailwindcss()],
+    // Cho phép mở dev server bằng IP LAN (điện thoại cùng mạng Wi-Fi).
+    server: { allowedHosts: true },
   },
 });

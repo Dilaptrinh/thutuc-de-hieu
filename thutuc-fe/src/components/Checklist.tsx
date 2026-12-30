@@ -19,8 +19,8 @@ interface Props {
 export default function Checklist({ docs, checked, onToggle, onClear, notice, hasResult, answeredCount }: Props) {
   const checkedCount = docs.filter((doc) => checked[doc.id]).length;
   return (
-    <aside aria-labelledby="checklist-title" className="surface p-5 sm:p-6 lg:sticky lg:top-6">
-      <h2 id="checklist-title" className="text-[1.12rem] font-bold">
+    <aside id="to-khai" aria-labelledby="checklist-title" className="sheet scroll-mt-4 p-5 sm:p-6 lg:sticky lg:top-6">
+      <h2 id="checklist-title" className="text-[1.12rem] font-extrabold">
         Tờ khai của bạn
       </h2>
 
@@ -44,7 +44,7 @@ export default function Checklist({ docs, checked, onToggle, onClear, notice, ha
 
       {docs.length > 0 && (
         <>
-          <p className="mt-2 text-[0.9rem] font-medium text-ink-soft" aria-live="polite">
+          <p className="mt-2 text-[0.9rem] font-bold text-accent" aria-live="polite">
             Đã chuẩn bị {checkedCount}/{docs.length} giấy tờ
           </p>
           <div className="mt-3">

@@ -16,19 +16,29 @@ const announcement = settings.announcement;
 const showAnnouncement = Boolean(announcement?.active && announcement.text && announcement.text.trim() !== '');
 ---
 
-<header class="border-b border-line bg-paper">
-  <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
-    <a href="/" class="text-[1.12rem] font-bold tracking-tight text-ink no-underline hover:text-accent">{siteName}</a>
-    <nav aria-label="Điều hướng chính">
-      <ul class="flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.92rem] font-medium">
+<header class="border-b-2 border-ink bg-surface">
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3.5">
+    <a href="/" class="flex items-center gap-2.5 text-[1.1rem] font-extrabold tracking-tight text-ink no-underline hover:text-accent">
+      <span aria-hidden="true" class="inline-flex h-7 w-7 items-center justify-center rounded-[3px] bg-accent text-white">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2.8" y="1.8" width="10.4" height="12.4" rx="1" stroke="currentColor" stroke-width="1.6"></rect>
+          <path d="M5.4 5.4h5.2M5.4 8h5.2M5.4 10.6h3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+      </span>
+      {siteName}
+    </a>
+    <nav aria-label="Điều hướng chính" class="-mx-1 max-w-full overflow-x-auto">
+      <ul class="flex items-center gap-0.5 text-[0.92rem] font-semibold sm:gap-1">
         {
           nav.map((item) => (
-            <li>
+            <li class="shrink-0">
               <a
                 href={item.href}
                 class:list={[
-                  'no-underline hover:text-accent',
-                  path === item.href || path.startsWith(`${item.href}/`) ? 'text-accent' : 'text-ink-soft',
+                  'block whitespace-nowrap rounded-[3px] px-2.5 py-2 no-underline hover:bg-accent-soft hover:text-accent-strong',
+                  path === item.href || path.startsWith(`${item.href}/`)
+                    ? 'text-accent underline decoration-2 underline-offset-[6px]'
+                    : 'text-ink-soft',
                 ]}
               >
                 {item.label}
@@ -41,11 +51,11 @@ const showAnnouncement = Boolean(announcement?.active && announcement.text && an
   </div>
   {
     showAnnouncement && (
-      <div class="bg-accent-soft text-[0.9rem] text-accent-strong">
-        <div class="wrap py-2.5">
+      <div class="border-t border-line bg-highlight-soft text-[0.86rem] text-ink">
+        <div class="wrap py-2">
           <span>{announcement!.text}</span>
           {announcement!.href && (
-            <a href={announcement!.href} class="ml-2 font-semibold text-accent underline">
+            <a href={announcement!.href} class="ml-2 font-bold text-accent underline">
               Xem thêm
             </a>
           )}

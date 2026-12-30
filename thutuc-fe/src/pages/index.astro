@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveSearch from '../components/LiveSearch.tsx';
 import ErrorPanel from '../components/ErrorPanel.astro';
 import { fetchSettingsSafe, getCategories, getUpdatesSafe } from '../lib/api';
-import { getApiPublicUrl } from '../lib/server-env';
+import { getApiPublicUrl, getRequestHostname } from '../lib/server-env';
 import { formatDate, procedureCountLabel } from '../lib/format';
 import type { CategoryItem, SiteSettings, UpdateItem } from '../lib/types';
 
@@ -29,7 +29,7 @@ const hero = settings.hero ?? {
   description: 'Chọn trường hợp của bạn để xem hồ sơ cần chuẩn bị, phí, thời hạn và cách nộp.',
 };
 const shortcuts = settings.home_shortcuts ?? [];
-const apiBaseUrl = getApiPublicUrl();
+const apiBaseUrl = getApiPublicUrl(getRequestHostname(Astro.request));
 ---
 
 <BaseLayout title="" description={hero.description || settings.tagline || 'Tra cứu thủ tục hành chính bằng cây quyết định và danh sách giấy tờ.'} canonicalPath="/">
@@ -42,50 +42,80 @@ const apiBaseUrl = getApiPublicUrl();
       />
     ) : (
       <>
-        <section class="pt-10 pb-4 sm:pt-16">
-          <div class="wrap">
-            <h1 class="max-w-3xl text-[2.15rem] font-bold leading-[1.12] sm:text-[3.1rem]">{hero.title}</h1>
-            {hero.description && <p class="mt-4 max-w-2xl text-[1.05rem] text-ink-soft sm:text-[1.12rem]">{hero.description}</p>}
-            <div class="mt-8 max-w-3xl">
-              <LiveSearch client:load apiBaseUrl={apiBaseUrl} />
-            </div>
-            {shortcuts.length > 0 && (
-              <div class="mt-9 max-w-3xl">
-                <p class="text-[0.88rem] font-medium text-muted">Mọi người hay tra cứu</p>
-                <ul class="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                  {shortcuts.map((shortcut) => (
-                    <li>
-                      <a class="group block no-underline" href={shortcut.href}>
-                        <span class="font-semibold text-ink group-hover:text-accent">{shortcut.label}</span>
-                        {shortcut.description && <span class="mt-0.5 block text-[0.88rem] text-ink-soft">{shortcut.description}</span>}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+        <section class="pt-8 pb-4 sm:pt-14">
+          <div class="wrap grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-start lg:gap-12">
+            <div class="min-w-0">
+              <h1 class="text-[2.15rem] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[3.2rem]">
+                <span class="hl">{hero.title}</span>
+              </h1>
+              {hero.description && <p class="mt-4 max-w-xl text-[1.02rem] text-ink-soft sm:text-[1.08rem]">{hero.description}</p>}
+              <div class="mt-7 max-w-2xl">
+                <LiveSearch client:load apiBaseUrl={apiBaseUrl} />
               </div>
-            )}
+              {shortcuts.length > 0 && (
+                <div class="mt-7 max-w-2xl">
+                  <p class="text-[0.84rem] font-bold text-ink">Hay tra cứu</p>
+                  <ul class="mt-2 grid gap-x-7 sm:grid-cols-2">
+                    {shortcuts.map((shortcut) => (
+                      <li class="border-b border-line">
+                        <a class="group block py-2.5 no-underline" href={shortcut.href}>
+                          <span class="font-bold text-ink group-hover:text-accent group-hover:underline">{shortcut.label}</span>
+                          {shortcut.description && <span class="mt-0.5 block text-[0.85rem] text-ink-soft">{shortcut.description}</span>}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            <aside class="sheet p-5 sm:p-6" aria-label="Ví dụ tờ khai giấy tờ">
+              <span class="sheet-stamp">VÍ DỤ</span>
+              <p class="text-[0.8rem] font-bold tracking-wide text-muted">Tờ khai của bạn</p>
+              <p class="mt-1 text-[1.12rem] font-extrabold">Đổi giấy phép lái xe</p>
+              <ul class="mt-4 space-y-2.5 text-[0.92rem]">
+                <li class="flex items-start gap-2.5">
+                  <span aria-hidden="true" class="mt-0.5 inline-flex h-[1.15rem] w-[1.15rem] flex-none items-center justify-center rounded-[3px] bg-accent text-[0.72rem] font-extrabold text-white">✓</span>
+                  <span>Đơn đề nghị đổi giấy phép lái xe</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span aria-hidden="true" class="mt-0.5 inline-flex h-[1.15rem] w-[1.15rem] flex-none items-center justify-center rounded-[3px] bg-accent text-[0.72rem] font-extrabold text-white">✓</span>
+                  <span>Giấy phép lái xe cũ</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span aria-hidden="true" class="mt-0.5 inline-flex h-[1.15rem] w-[1.15rem] flex-none items-center justify-center rounded-[3px] bg-accent text-[0.72rem] font-extrabold text-white">✓</span>
+                  <span>Giấy tờ tùy thân</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span aria-hidden="true" class="mt-0.5 inline-flex h-[1.15rem] w-[1.15rem] flex-none rounded-[3px] border-[1.5px] border-line-strong bg-surface" />
+                  <span class="text-ink-soft">Giấy khám sức khỏe (nếu cần)</span>
+                </li>
+              </ul>
+              <p class="mt-4 border-t border-line pt-3 text-[0.86rem] font-bold text-accent">Đã chuẩn bị 3/4 giấy tờ</p>
+              <p class="mt-1 text-[0.8rem] text-muted">Danh sách tự cập nhật theo câu trả lời của bạn.</p>
+            </aside>
           </div>
         </section>
 
         <section class="mt-14 sm:mt-20" aria-labelledby="categories-title">
           <div class="wrap">
-            <div class="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 id="categories-title" class="text-[1.6rem] font-bold sm:text-[1.9rem]">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id="categories-title" class="text-[1.65rem] sm:text-[2rem]">
                 Nhóm thủ tục
               </h2>
-              <a class="link-accent text-[0.92rem]" href="/cap-nhat">
+              <a class="link-accent text-[0.9rem]" href="/cap-nhat">
                 Xem cập nhật gần đây
               </a>
             </div>
-            <ul class="mt-5 grid gap-x-10 sm:grid-cols-2">
+            <ul class="mt-5 grid gap-x-10 border-t-2 border-ink sm:grid-cols-2">
               {categories.map((category) => (
-                <li class="border-t border-line">
-                  <a class="group flex items-baseline justify-between gap-4 py-4 no-underline" href={`/danh-muc/${category.slug}`}>
-                    <span>
-                      <span class="block text-[1.05rem] font-semibold text-ink group-hover:text-accent">{category.name}</span>
-                      {category.description && <span class="mt-1 block text-[0.9rem] text-ink-soft">{category.description}</span>}
+                <li class="border-b border-line">
+                  <a class="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 py-4 no-underline" href={`/danh-muc/${category.slug}`}>
+                    <span class="min-w-0">
+                      <span class="block text-[1.05rem] font-bold text-ink group-hover:text-accent group-hover:underline">{category.name}</span>
+                      {category.description && <span class="mt-0.5 block text-[0.88rem] text-ink-soft">{category.description}</span>}
                     </span>
-                    <span class="shrink-0 text-[0.85rem] text-muted">{procedureCountLabel(category.procedure_count)}</span>
+                    <span class="shrink-0 text-[0.84rem] font-medium text-muted">{procedureCountLabel(category.procedure_count)}</span>
                   </a>
                 </li>
               ))}
@@ -95,23 +125,23 @@ const apiBaseUrl = getApiPublicUrl();
 
         <section class="mt-14 sm:mt-20" aria-labelledby="updates-title">
           <div class="wrap">
-            <h2 id="updates-title" class="text-[1.6rem] font-bold sm:text-[1.9rem]">
+            <h2 id="updates-title" class="text-[1.65rem] sm:text-[2rem]">
               Mới cập nhật
             </h2>
             {updates.length === 0 ? (
               <p class="mt-4 text-ink-soft">Chưa có cập nhật nào được ghi nhận.</p>
             ) : (
-              <ul class="mt-5">
+              <ul class="mt-5 border-t-2 border-ink">
                 {updates.map((update) => (
-                  <li class="border-t border-line py-4">
-                    <a class="text-[1.03rem] font-semibold text-ink no-underline hover:text-accent" href={`/thu-tuc/${update.procedure.slug}`}>
+                  <li class="border-b border-line py-4">
+                    <p class="text-[0.82rem] font-semibold text-muted">
+                      {update.procedure.category_name}
+                      {update.published_at ? ` · ${formatDate(update.published_at)}` : ''} · Bản {update.version}
+                    </p>
+                    <a class="mt-1 block text-[1.06rem] font-bold text-ink no-underline hover:text-accent hover:underline" href={`/thu-tuc/${update.procedure.slug}`}>
                       {update.procedure.title}
                     </a>
-                    <p class="mt-1 text-[0.88rem] text-muted">
-                      {update.procedure.category_name}
-                      {update.published_at ? ` · ${formatDate(update.published_at)}` : ''} · Phiên bản {update.version}
-                    </p>
-                    {update.change_summary && <p class="mt-1 max-w-3xl text-[0.93rem] text-ink-soft">{update.change_summary}</p>}
+                    {update.change_summary && <p class="mt-1 max-w-3xl text-[0.92rem] text-ink-soft">{update.change_summary}</p>}
                   </li>
                 ))}
               </ul>
@@ -119,33 +149,34 @@ const apiBaseUrl = getApiPublicUrl();
           </div>
         </section>
 
-        <section class="mt-14 sm:mt-20" aria-labelledby="how-title">
-          <div class="wrap">
-            <div class="surface max-w-4xl p-6 sm:p-9">
-              <h2 id="how-title" class="text-[1.35rem] font-bold">
-                Cách dùng trang này
-              </h2>
-              <ol class="result-steps mt-5">
-                <li>
-                  <p class="font-semibold">Tìm thủ tục bạn cần</p>
-                  <p class="mt-1 text-[0.95rem] text-ink-soft">Gõ có dấu hoặc không dấu đều được, ví dụ “đổi bằng lái” hoặc “khai sinh”.</p>
-                </li>
-                <li>
-                  <p class="font-semibold">Chọn trường hợp của bạn</p>
-                  <p class="mt-1 text-[0.95rem] text-ink-soft">Trả lời vài câu hỏi để xem đúng giấy tờ, phí, thời hạn và cách nộp.</p>
-                </li>
-                <li>
-                  <p class="font-semibold">Tick giấy tờ đã có</p>
-                  <p class="mt-1 text-[0.95rem] text-ink-soft">Danh sách giấy tờ được lưu ngay trên trình duyệt của bạn, không gửi lên máy chủ.</p>
-                </li>
-              </ol>
-              <p class="mt-6 text-[0.92rem] text-ink-soft">
-                {settings.disclaimer || 'Công cụ cộng đồng hỗ trợ tra cứu tham khảo, không thuộc và không đại diện cho cơ quan nhà nước.'}{' '}
-                <a class="link-accent" href="/trang/gioi-thieu">
-                  Đọc thêm về {siteName}
-                </a>
-              </p>
-            </div>
+        <section class="mt-16 border-y-2 border-ink bg-accent-soft sm:mt-20" aria-labelledby="how-title">
+          <div class="wrap py-12 sm:py-16">
+            <h2 id="how-title" class="text-[1.65rem] sm:text-[2rem]">
+              Cách dùng trang này
+            </h2>
+            <ol class="mt-8 grid gap-8 md:grid-cols-3">
+              <li>
+                <span aria-hidden="true" class="step-num inline-flex h-9 w-9 items-center justify-center rounded-[3px] bg-accent text-[1rem] font-extrabold text-white">1</span>
+                <h3 class="mt-3 text-[1.08rem] text-ink">Tìm thủ tục bạn cần</h3>
+                <p class="mt-1.5 text-[0.93rem] text-ink-soft">Gõ có dấu hoặc không dấu đều được, ví dụ “đổi bằng lái” hoặc “khai sinh”.</p>
+              </li>
+              <li>
+                <span aria-hidden="true" class="step-num inline-flex h-9 w-9 items-center justify-center rounded-[3px] bg-accent text-[1rem] font-extrabold text-white">2</span>
+                <h3 class="mt-3 text-[1.08rem] text-ink">Chọn trường hợp của bạn</h3>
+                <p class="mt-1.5 text-[0.93rem] text-ink-soft">Trả lời vài câu hỏi để xem đúng giấy tờ, phí, thời hạn và cách nộp.</p>
+              </li>
+              <li>
+                <span aria-hidden="true" class="step-num inline-flex h-9 w-9 items-center justify-center rounded-[3px] bg-accent text-[1rem] font-extrabold text-white">3</span>
+                <h3 class="mt-3 text-[1.08rem] text-ink">Tick giấy tờ đã có</h3>
+                <p class="mt-1.5 text-[0.93rem] text-ink-soft">Danh sách giấy tờ được lưu ngay trên trình duyệt của bạn, không gửi lên máy chủ.</p>
+              </li>
+            </ol>
+            <p class="mt-10 max-w-3xl border-t border-[#b9c9f5] pt-6 text-[0.88rem] text-ink-soft">
+              {settings.disclaimer || 'Công cụ cộng đồng hỗ trợ tra cứu tham khảo, không thuộc và không đại diện cho cơ quan nhà nước.'}{' '}
+              <a class="link-accent" href="/trang/gioi-thieu">
+                Đọc thêm về {siteName}
+              </a>
+            </p>
           </div>
         </section>
       </>

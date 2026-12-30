@@ -105,9 +105,9 @@ export default function AdminApp({ page, code, apiBaseUrl }: Props) {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-line bg-surface">
+      <header className="border-b-2 border-ink bg-surface">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5">
-          <a href="/quan-tri" className="text-[1.05rem] font-bold text-ink no-underline">
+          <a href="/quan-tri" className="text-[1.05rem] font-extrabold tracking-tight text-ink no-underline">
             Quản trị <span className="font-normal text-muted">· Thủ tục dễ hiểu</span>
           </a>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.85rem]">
@@ -125,13 +125,20 @@ export default function AdminApp({ page, code, apiBaseUrl }: Props) {
             </button>
           </div>
         </div>
-        <nav aria-label="Điều hướng quản trị" className="border-t border-line bg-paper">
-          <ul className="wrap flex flex-wrap gap-x-5 gap-y-1 py-2 text-[0.88rem] font-medium">
+        <nav aria-label="Điều hướng quản trị" className="border-t border-line bg-surface">
+          <ul className="wrap flex gap-5 overflow-x-auto whitespace-nowrap py-2.5 text-[0.88rem] font-semibold [scrollbar-width:thin]">
             {NAV.filter((item) => !item.adminOnly || isAdmin).map((item) => {
               const active = page === item.key || (page === 'procedure' && item.key === 'procedures');
               return (
-                <li key={item.key}>
-                  <a href={item.href} className={active ? 'font-semibold text-accent no-underline' : 'text-ink-soft no-underline hover:text-accent'}>
+                <li key={item.key} className="shrink-0">
+                  <a
+                    href={item.href}
+                    className={
+                      active
+                        ? 'text-accent underline decoration-2 underline-offset-[6px]'
+                        : 'text-ink-soft no-underline hover:text-accent'
+                    }
+                  >
                     {item.label}
                   </a>
                 </li>
@@ -201,7 +208,7 @@ function LoginForm({ apiBaseUrl }: { apiBaseUrl: string }) {
         <p className="text-[0.9rem] font-semibold text-accent">Thủ tục dễ hiểu</p>
         <h1 className="mt-1 text-[1.9rem] font-bold">Đăng nhập quản trị</h1>
         <p className="mt-2 text-[0.95rem] text-ink-soft">Dành cho tài khoản quản trị viên và biên tập viên được cấp.</p>
-        <form className="surface mt-6 space-y-5 p-6" onSubmit={onSubmit}>
+        <form className="surface mt-6 space-y-5 border-t-[4px] border-t-accent p-6" onSubmit={onSubmit}>
           {error && (
             <p className="notice notice-error" role="alert">
               {error}

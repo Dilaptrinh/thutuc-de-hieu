@@ -14,7 +14,7 @@ export default function LiveSearch({
   apiBaseUrl,
   initialQuery = '',
   autoFocus = false,
-  placeholder = 'Nhập tên thủ tục, ví dụ: đổi bằng lái…',
+  placeholder = 'Nhập tên thủ tục (vd: đổi bằng lái)…',
 }: Props) {
   const generatedId = useId();
   const inputId = `search-${generatedId}`;
@@ -107,7 +107,7 @@ export default function LiveSearch({
 
   return (
     <div ref={rootRef} className="relative">
-      <form action="/tim-kiem" method="get" role="search" className="relative">
+      <form action="/tim-kiem" method="get" role="search" className="search-form">
         <label htmlFor={inputId} className="sr-only">
           Tìm thủ tục hành chính
         </label>
@@ -204,7 +204,7 @@ export default function LiveSearch({
           <button
             key={example}
             type="button"
-            className="rounded-full border border-line bg-surface px-3 py-1 text-[0.85rem] text-ink-soft hover:border-accent hover:text-accent"
+            className="rounded-[3px] border-[1.5px] border-line-strong bg-surface px-2.5 py-1.5 text-[0.84rem] font-medium text-ink-soft hover:border-accent hover:bg-accent-soft hover:text-accent-strong"
             onClick={() => {
               setQuery(example);
               inputRef.current?.focus();

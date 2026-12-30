@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveSearch from '../components/LiveSearch.tsx';
 import FeedbackModal from '../components/FeedbackModal.tsx';
 import { ApiError, searchProcedures } from '../lib/api';
-import { getApiPublicUrl } from '../lib/server-env';
+import { getApiPublicUrl, getRequestHostname } from '../lib/server-env';
 import type { SearchItem } from '../lib/types';
 
 const rawQuery = Astro.url.searchParams.get('q') ?? '';
@@ -21,7 +21,7 @@ if (query !== '') {
 }
 if (failure === 'unavailable') Astro.response.status = 503;
 
-const apiBaseUrl = getApiPublicUrl();
+const apiBaseUrl = getApiPublicUrl(getRequestHostname(Astro.request));
 ---
 
 <BaseLayout

@@ -14,6 +14,10 @@ Công cụ cộng đồng tra cứu thủ tục hành chính bằng **cây quy�
 | `PLAN.md` | Kế hoạch tổng thể 12 mục / 8 phase — nguồn chân lý của dự án. |
 | `DEPLOY.md` | Hướng dẫn triển khai production: VPS, Docker Compose 5 service, Cloudflare Tunnel + Cache + kiểm tra cache admin, backup/restore, checklist. |
 
+## Giao diện
+
+Phong cách “mực bút bi trên giấy trắng”: nền giấy lạnh `#eef1f5`, chữ mực navy `#101828`, màu nhấn xanh bút bi `#1d4ed8`, highlight vàng `#ffe27a`, dấu đỏ `#9a2a1f`; viền mực + bóng cứng kiểu bản in cho “tờ khai”, font Be Vietnam Pro (OFL). Responsive kiểm thử ở 360 / 390 / 768 / 1440px: tìm kiếm xếp dọc trên mobile, nút lựa chọn ≥ 44px, “Xem tờ khai” cuộn nhanh tới danh sách giấy tờ, menu quản trị cuộn ngang trên điện thoại.
+
 ## Tính năng chính
 
 - **Tìm kiếm**: không dấu như có dấu (`đ/Đ → d`, NFD), gợi ý live (debounce, điều hướng phím), fallback tìm kiếm SSR `/tim-kiem?q=`.
@@ -58,8 +62,21 @@ pnpm dev                  # http://localhost:4321 — quản trị: /quan-tri
 Ghi chú:
 
 - `pnpm dev` của FE cần các biến `PUBLIC_SITE_URL`, `PUBLIC_API_URL`, `BE_API_INTERNAL_URL` (đọc từ `process.env` lúc chạy; có mặc định localhost).
+- Bản build FE chạy bằng `HOST=0.0.0.0 pnpm start` (hoặc `set HOST=0.0.0.0` trên cmd) để điện thoại trong LAN mở được.
 - Import nguồn DVC offline bằng fixture: `pnpm cli:import DEMO.001 --fixture --slug demo-001 --title "…" --category ho-tich` (fixture mẫu trong `tests/fixtures/dvc/`).
 - `GET /swagger` liệt kê toàn bộ endpoint công khai + quản trị.
+
+### Truy cập từ điện thoại qua LAN (cùng mạng Wi-Fi)
+
+1. Chạy BE (`pnpm dev` trong `thutuc-be`, bind `0.0.0.0:3000`) và FE (`pnpm dev` trong `thutuc-fe` hoặc bản build với `HOST=0.0.0.0`, cổng `4321`). Cả hai mặc định đã lắng nghe trên mọi card mạng.
+2. Xem IP LAN của máy tính và URL để mở:
+   ```bash
+   node scripts/lan-urls.mjs
+   # Ví dụ: http://192.168.1.17:4321  |  Quản trị: http://192.168.1.17:4321/quan-tri
+   ```
+3. Mở URL đó trên điện thoại (cùng Wi-Fi). Không cần sửa `.env`: khi trang được mở qua IP LAN, island React tự gọi API tại `http://<IP-LAN>:3000`; ở chế độ dev (`NODE_ENV != production`) BE tự cho phép CORS/Origin từ các IP LAN của máy (`src/config/env.ts` → `getAllowedOrigins`). Ở production, `PUBLIC_API_URL=https://api.yourweb.vn` được giữ nguyên.
+4. Nếu điện thoại không vào được: kiểm tra Windows Firewall đã cho `node.exe` nhận kết nối (máy này đã có rule sẵn) — nếu chưa, chạy PowerShell **Administrator**: `scripts/allow-lan-firewall.ps1`; đảm bảo router không bật “AP isolation” và điện thoại đúng mạng Wi-Fi.
+5. Đăng nhập quản trị qua LAN dùng được trong dev (cookie host-only theo IP LAN, không `Domain`, không `Secure` khi `NODE_ENV=development`); production luôn dùng HTTPS + domain API riêng.
 
 ## Kiểm thử
 
