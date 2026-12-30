@@ -1,0 +1,12 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminApp from '../../../components/admin/AdminApp.tsx';
+import { getApiPublicUrl } from '../../../lib/server-env';
+
+const apiBaseUrl = getApiPublicUrl();
+const code = Astro.params.code ?? "";
+---
+
+<AdminLayout title="Soạn thảo thủ tục — Quản trị">
+  <AdminApp client:only="react" page="procedure" code={code} apiBaseUrl={apiBaseUrl} />
+</AdminLayout>

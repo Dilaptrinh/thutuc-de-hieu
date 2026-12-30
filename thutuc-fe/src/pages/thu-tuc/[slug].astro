@@ -1,0 +1,236 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProcedureExplorer from '../../components/ProcedureExplorer.tsx';
+import FeedbackModal from '../../components/FeedbackModal.tsx';
+import ErrorPanel from '../../components/ErrorPanel.astro';
+import { ApiError, getProcedure, getSettings } from '../../lib/api';
+import { getApiPublicUrl, getPublicSiteUrl } from '../../lib/server-env';
+import { formatDate, RELATION_LABELS, safeHttpUrl } from '../../lib/format';
+import type { ProcedureDetail, SiteSettings } from '../../lib/types';
+
+const slug = Astro.params.slug ?? '';
+let procedure: ProcedureDetail | null = null;
+let settings: SiteSettings = {};
+let failure: 'not_found' | 'unavailable' | null = null;
+
+try {
+  [procedure, settings] = await Promise.all([getProcedure(slug), getSettings()]);
+} catch (error) {
+  if (error instanceof ApiError && error.status === 404) failure = 'not_found';
+  else failure = 'unavailable';
+}
+if (failure === 'not_found') Astro.response.status = 404;
+if (failure === 'unavailable') Astro.response.status = 503;
+
+const apiBaseUrl = getApiPublicUrl();
+const siteUrl = getPublicSiteUrl();
+const sourceUrl = procedure ? safeHttpUrl(procedure.source_url) : null;
+const disclaimer = settings.disclaimer || 'Công cụ cộng đồng hỗ trợ tra cứu tham khảo, không thuộc và không đại diện cho cơ quan nhà nước';
+
+const jsonLd = procedure
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: procedure.category_name, item: `${siteUrl}/danh-muc/${procedure.category}` },
+          { '@type': 'ListItem', position: 3, name: procedure.title, item: `${siteUrl}/thu-tuc/${procedure.slug}` },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: procedure.title,
+        description: procedure.summary,
+        url: `${siteUrl}/thu-tuc/${procedure.slug}`,
+        inLanguage: 'vi',
+        step: [
+          { '@type': 'HowToStep', position: 1, name: 'Chọn trường hợp của bạn', text: 'Trả lời các câu hỏi trên trang để xác định đúng trường hợp.' },
+          { '@type': 'HowToStep', position: 2, name: 'Chuẩn bị hồ sơ', text: 'Xem danh sách giấy tờ, phí và thời hạn tương ứng.' },
+          { '@type': 'HowToStep', position: 3, name: 'Nộp hồ sơ theo hướng dẫn', text: 'Nộp theo kênh phù hợp và đối chiếu nguồn DVC trước khi nộp.' },
+        ],
+      },
+    ]
+  : [];
+---
+
+<BaseLayout
+  title={procedure ? procedure.title : 'Không tìm thấy thủ tục'}
+  description={procedure ? procedure.summary : 'Thủ tục không tồn tại hoặc chưa được xuất bản.'}
+  canonicalPath={procedure ? `/thu-tuc/${procedure.slug}` : undefined}
+  noindex={!procedure}
+  jsonLd={jsonLd}
+>
+  {
+    failure === 'not_found' && (
+      <ErrorPanel
+        code="404"
+        title="Không tìm thấy thủ tục"
+        message="Thủ tục có thể chưa được xuất bản hoặc đường dẫn đã thay đổi. Hãy thử tìm lại bằng ô tìm kiếm."
+      />
+    )
+  }
+  {
+    failure === 'unavailable' && (
+      <ErrorPanel
+        code="503"
+        title="Dữ liệu tạm thời chưa sẵn sàng"
+        message="Không tải được nội dung thủ tục lúc này. Vui lòng thử lại sau ít phút hoặc tra cứu trực tiếp trên Cổng Dịch vụ công quốc gia."
+      />
+    )
+  }
+  {
+    procedure && (
+      <article class="wrap pt-6 pb-4 sm:pt-8">
+        <nav aria-label="Breadcrumb" class="text-[0.88rem] text-muted">
+          <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <li>
+              <a class="no-underline hover:text-accent" href="/">
+                Trang chủ
+              </a>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <a class="no-underline hover:text-accent" href={`/danh-muc/${procedure.category}`}>
+                {procedure.category_name}
+              </a>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-ink-soft">
+              {procedure.title}
+            </li>
+          </ol>
+        </nav>
+
+        <header class="mt-6 max-w-3xl">
+          <h1 class="text-[2rem] font-bold leading-[1.15] sm:text-[2.6rem]">{procedure.title}</h1>
+          {procedure.summary && <p class="mt-4 text-[1.05rem] text-ink-soft sm:text-[1.1rem]">{procedure.summary}</p>}
+          <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[0.88rem] text-muted">
+            <span>Cập nhật {formatDate(procedure.updated_at)}</span>
+            <span>
+              {procedure.last_verified_at ? `Đối chiếu nguồn DVC: ${formatDate(procedure.last_verified_at)}` : 'Chưa đối chiếu nguồn DVC'}
+            </span>
+            <span>Phiên bản {procedure.published_version.version}</span>
+          </p>
+        </header>
+
+        {procedure.is_outdated_warning && (
+          <div class="notice notice-warn mt-6 max-w-4xl" role="status">
+            Nguồn DVC vừa có thay đổi có thể ảnh hưởng nội dung thủ tục này. Chúng tôi đang cập nhật; hãy kiểm tra trực tiếp nguồn DVC trước khi nộp hồ sơ.
+          </div>
+        )}
+
+        <div class="mt-8">
+          <ProcedureExplorer client:load code={procedure.code} tree={procedure.decision_tree} />
+        </div>
+
+        <div class="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+          <div class="min-w-0">
+            {procedure.practical_notes.length > 0 && (
+              <section aria-labelledby="notes-title">
+                <h2 id="notes-title" class="text-[1.5rem] font-bold">
+                  Lưu ý thực tế
+                </h2>
+                <ul class="mt-4 space-y-3">
+                  {procedure.practical_notes.map((note, index) => (
+                    <li class="flex gap-3 text-[0.97rem] text-ink-soft">
+                      <span aria-hidden="true" class="mt-2.5 h-1.5 w-1.5 flex-none rounded-full bg-accent" />
+                      <span>{note.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {procedure.faqs.length > 0 && (
+              <section class="mt-12" aria-labelledby="faq-title">
+                <h2 id="faq-title" class="text-[1.5rem] font-bold">
+                  Câu hỏi thường gặp
+                </h2>
+                <div class="mt-4">
+                  {procedure.faqs.map((faq, index) => (
+                    <details class="faq-item">
+                      <summary>{faq.question}</summary>
+                      <p>{faq.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {procedure.recent_updates.length > 0 && (
+              <section class="mt-12" aria-labelledby="history-title">
+                <h2 id="history-title" class="text-[1.5rem] font-bold">
+                  Cập nhật gần đây
+                </h2>
+                <ul class="mt-4 space-y-3">
+                  {procedure.recent_updates.map((update) => (
+                    <li class="border-t border-line pt-3 first:border-t-0 first:pt-0">
+                      <p class="text-[0.88rem] text-muted">
+                        Phiên bản {update.version}
+                        {update.published_at ? ` · ${formatDate(update.published_at)}` : ''}
+                      </p>
+                      <p class="mt-0.5 text-[0.95rem] text-ink-soft">{update.change_summary || 'Cập nhật nội dung.'}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+
+          <aside class="min-w-0">
+            {procedure.related.length > 0 && (
+              <section aria-labelledby="related-title" class="surface p-5 sm:p-6">
+                <h2 id="related-title" class="text-[1.1rem] font-bold">
+                  Thủ tục liên quan
+                </h2>
+                <ul class="mt-3">
+                  {procedure.related.map((related) => (
+                    <li class="border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0">
+                      <a class="font-semibold text-ink no-underline hover:text-accent" href={`/thu-tuc/${related.procedure.slug}`}>
+                        {related.procedure.title}
+                      </a>
+                      <p class="mt-0.5 text-[0.82rem] text-muted">{RELATION_LABELS[related.relation_type] || related.relation_type}</p>
+                      {related.note && <p class="mt-1 text-[0.88rem] text-ink-soft">{related.note}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section aria-labelledby="source-title" class="surface mt-6 p-5 sm:p-6">
+              <h2 id="source-title" class="text-[1.1rem] font-bold">
+                Nguồn và miễn trừ
+              </h2>
+              {procedure.legal_basis.length > 0 && (
+                <>
+                  <h3 class="mt-4 text-[0.85rem] font-semibold text-muted">Căn cứ pháp lý</h3>
+                  <ul class="mt-2 space-y-1.5 text-[0.9rem] text-ink-soft">
+                    {procedure.legal_basis.map((basis, index) => (
+                      <li>{basis}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <p class="mt-4 text-[0.9rem] text-ink-soft">{disclaimer}.</p>
+              <div class="mt-4 flex flex-wrap items-center gap-3">
+                {sourceUrl && (
+                  <a class="btn btn-secondary btn-small" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                    Mở nguồn DVC
+                  </a>
+                )}
+                <FeedbackModal client:load apiBaseUrl={apiBaseUrl} procedureCode={procedure.code} procedureTitle={procedure.title} />
+              </div>
+              <p class="mt-3 text-[0.82rem] text-muted">
+                {procedure.last_verified_at
+                  ? `Nội dung được đối chiếu nguồn DVC ngày ${formatDate(procedure.last_verified_at)}.`
+                  : 'Nội dung chưa được đối chiếu trực tiếp nguồn DVC; hãy kiểm tra lại trước khi nộp.'}
+              </p>
+            </section>
+          </aside>
+        </div>
+      </article>
+    )
+  }
+</BaseLayout>

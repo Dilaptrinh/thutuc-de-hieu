@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LiveSearch from '../components/LiveSearch.tsx';
+import FeedbackModal from '../components/FeedbackModal.tsx';
+import { ApiError, searchProcedures } from '../lib/api';
+import { getApiPublicUrl } from '../lib/server-env';
+import type { SearchItem } from '../lib/types';
+
+const rawQuery = Astro.url.searchParams.get('q') ?? '';
+const query = rawQuery.trim().slice(0, 100);
+let results: SearchItem[] = [];
+let failure: 'invalid' | 'unavailable' | null = null;
+
+if (query !== '') {
+  try {
+    results = await searchProcedures(query);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) failure = 'invalid';
+    else failure = 'unavailable';
+  }
+}
+if (failure === 'unavailable') Astro.response.status = 503;
+
+const apiBaseUrl = getApiPublicUrl();
+---
+
+<BaseLayout
+  title={query ? `Tìm “${query}”` : 'Tìm thủ tục'}
+  description="Tìm thủ tục hành chính theo tên thông dụng, có dấu hoặc không dấu."
+  canonicalPath="/tim-kiem"
+  noindex={Boolean(query)}
+>
+  <section class="wrap pt-8 sm:pt-12">
+    <h1 class="text-[2rem] font-bold sm:text-[2.6rem]">Tìm thủ tục</h1>
+    <p class="mt-3 max-w-2xl text-[1.02rem] text-ink-soft">
+      Gõ tên thủ tục bạn cần, có dấu hoặc không dấu. Ví dụ “đổi bằng lái xe” hoặc “khai sinh”.
+    </p>
+    <div class="mt-6 max-w-3xl">
+      <LiveSearch client:load apiBaseUrl={apiBaseUrl} initialQuery={query} />
+    </div>
+
+    {
+      failure === 'unavailable' && (
+        <div class="mt-8 max-w-3xl">
+          <p class="notice notice-error" role="alert">
+            Không tìm được dữ liệu lúc này. Vui lòng thử lại sau ít phút.
+          </p>
+        </div>
+      )
+    }
+
+    {
+      failure === 'invalid' && (
+        <p class="notice notice-error mt-8 max-w-3xl" role="alert">
+          Từ khóa không hợp lệ. Từ khóa cần từ 1 đến 100 ký tự.
+        </p>
+      )
+    }
+
+    {
+      query !== '' && !failure && (
+        <div class="mt-10 max-w-4xl">
+          <h2 class="text-[1.25rem] font-bold">
+            {results.length > 0 ? `${results.length} kết quả cho “${query}”` : `Không có kết quả cho “${query}”`}
+          </h2>
+          {results.length === 0 ? (
+            <div class="mt-4 max-w-2xl text-ink-soft">
+              <p>Bạn thử từ khóa ngắn hơn, gõ không dấu, hoặc chọn nhóm thủ tục ở trang chủ.</p>
+              <p class="mt-3">
+                Nếu chắc chắn có thủ tục này trên Cổng DVC, hãy{' '}
+                <span class="inline-block align-baseline">
+                  <FeedbackModal apiBaseUrl={apiBaseUrl} />
+                </span>{' '}
+                để chúng tôi bổ sung.
+              </p>
+            </div>
+          ) : (
+            <ul class="mt-5">
+              {results.map((item) => (
+                <li class="border-t border-line py-5">
+                  <a class="text-[1.15rem] font-semibold text-ink no-underline hover:text-accent" href={`/thu-tuc/${item.slug}`}>
+                    {item.title}
+                  </a>
+                  {item.summary && <p class="mt-1.5 max-w-3xl text-[0.95rem] text-ink-soft">{item.summary}</p>}
+                  <p class="mt-2 text-[0.84rem] text-muted">{item.category_name}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )
+    }
+
+    {
+      query === '' && !failure && (
+        <p class="mt-10 max-w-2xl text-[0.92rem] text-muted">
+          Kết quả được xếp theo độ khớp theo tên và từ khóa. Nếu không thấy thủ tục bạn cần, hãy thử tên gọi thông dụng khác.
+        </p>
+      )
+    }
+  </section>
+</BaseLayout>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ErrorPanel from '../../components/ErrorPanel.astro';
+import { ApiError, getPage } from '../../lib/api';
+import { formatDate } from '../../lib/format';
+import type { PageDetail } from '../../lib/types';
+
+const slug = Astro.params.slug ?? '';
+let page: PageDetail | null = null;
+let failure: 'not_found' | 'unavailable' | null = null;
+try {
+  page = await getPage(slug);
+} catch (error) {
+  if (error instanceof ApiError && error.status === 404) failure = 'not_found';
+  else failure = 'unavailable';
+}
+if (failure === 'not_found') Astro.response.status = 404;
+if (failure === 'unavailable') Astro.response.status = 503;
+---
+
+<BaseLayout
+  title={page ? page.title : 'Không tìm thấy trang'}
+  description={page?.meta_description || page?.title || 'Trang nội dung không tồn tại.'}
+  canonicalPath={page ? `/trang/${page.slug}` : undefined}
+  noindex={!page}
+>
+  {
+    failure === 'not_found' && (
+      <ErrorPanel code="404" title="Không tìm thấy trang" message="Trang này không tồn tại hoặc chưa được xuất bản." />
+    )
+  }
+  {
+    failure === 'unavailable' && (
+      <ErrorPanel code="503" title="Dữ liệu tạm thời chưa sẵn sàng" message="Không tải được nội dung trang lúc này. Vui lòng thử lại sau ít phút." />
+    )
+  }
+  {
+    page && (
+      <section class="wrap pt-8 sm:pt-12">
+        <article class="prose-content" set:html={page.body_html} />
+        <p class="mt-8 text-[0.84rem] text-muted">Cập nhật {formatDate(page.updated_at)}</p>
+      </section>
+    )
+  }
+</BaseLayout>

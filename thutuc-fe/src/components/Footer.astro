@@ -1,0 +1,51 @@
+---
+import type { FooterPage, SiteSettings } from '../lib/types';
+
+interface Props {
+  settings: SiteSettings;
+  footerPages: FooterPage[];
+}
+const { settings, footerPages } = Astro.props;
+const siteName = settings.site_name || 'Thủ tục dễ hiểu';
+const disclaimer = settings.disclaimer || 'Công cụ cộng đồng hỗ trợ tra cứu tham khảo, không thuộc và không đại diện cho cơ quan nhà nước';
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-20 border-t border-line bg-surface">
+  <div class="wrap grid gap-10 py-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div class="max-w-2xl">
+      <p class="font-semibold text-ink">{disclaimer}</p>
+      {settings.footer?.text && <p class="mt-2 text-[0.95rem] text-ink-soft">{settings.footer.text}</p>}
+      {settings.footer?.note && <p class="mt-2 text-[0.9rem] text-muted">{settings.footer.note}</p>}
+      {settings.contact?.note && <p class="mt-4 text-[0.9rem] text-muted">{settings.contact.note}</p>}
+      {settings.contact?.email && (
+        <p class="mt-1 text-[0.9rem]">
+          Email: <a class="link-accent" href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a>
+        </p>
+      )}
+    </div>
+    <nav aria-label="Liên kết chân trang">
+      <ul class="space-y-2 text-[0.95rem]">
+        {
+          footerPages.map((page) => (
+            <li>
+              <a class="text-ink-soft no-underline hover:text-accent" href={`/trang/${page.slug}`}>
+                {page.title}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="text-ink-soft no-underline hover:text-accent" href="https://dichvucong.gov.vn/tra-cuu-thu-tuc" target="_blank" rel="noopener noreferrer">
+            Cổng Dịch vụ công quốc gia
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-line">
+    <div class="wrap py-5 text-[0.85rem] text-muted">
+      © {year} {siteName} — công cụ cộng đồng, không thuộc cơ quan nhà nước.
+    </div>
+  </div>
+</footer>

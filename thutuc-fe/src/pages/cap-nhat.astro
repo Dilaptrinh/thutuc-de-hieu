@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ErrorPanel from '../components/ErrorPanel.astro';
+import { getUpdates } from '../lib/api';
+import { formatDate } from '../lib/format';
+import type { UpdateItem } from '../lib/types';
+
+let updates: UpdateItem[] = [];
+let unavailable = false;
+try {
+  updates = await getUpdates(20);
+} catch {
+  unavailable = true;
+}
+if (unavailable) Astro.response.status = 503;
+---
+
+<BaseLayout title="Cập nhật gần đây" description="Các thay đổi mới được xuất bản trên Thủ tục dễ hiểu." canonicalPath="/cap-nhat">
+  {
+    unavailable ? (
+      <ErrorPanel code="503" title="Dữ liệu tạm thời chưa sẵn sàng" message="Không tải được danh sách cập nhật lúc này. Vui lòng thử lại sau ít phút." />
+    ) : (
+      <section class="wrap pt-8 sm:pt-12">
+        <h1 class="text-[2rem] font-bold sm:text-[2.6rem]">Cập nhật gần đây</h1>
+        <p class="mt-3 max-w-2xl text-[1.02rem] text-ink-soft">
+          Mỗi lần nội dung thủ tục được kiểm tra và xuất bản lại, thay đổi chính sẽ được ghi ở đây.
+        </p>
+        {updates.length === 0 ? (
+          <p class="mt-8 text-ink-soft">Chưa có cập nhật nào được ghi nhận.</p>
+        ) : (
+          <ul class="mt-8 max-w-4xl">
+            {updates.map((update) => (
+              <li class="border-t border-line py-5">
+                <p class="text-[0.84rem] text-muted">
+                  {update.procedure.category_name}
+                  {update.published_at ? ` · ${formatDate(update.published_at)}` : ''} · Phiên bản {update.version}
+                </p>
+                <a class="mt-1 block text-[1.15rem] font-semibold text-ink no-underline hover:text-accent" href={`/thu-tuc/${update.procedure.slug}`}>
+                  {update.procedure.title}
+                </a>
+                {update.change_summary && <p class="mt-1.5 max-w-3xl text-[0.95rem] text-ink-soft">{update.change_summary}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+</BaseLayout>

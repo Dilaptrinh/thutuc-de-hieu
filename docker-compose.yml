@@ -1,0 +1,127 @@
+name: thutuc
+
+# Production: 5 service. Không map cổng DB/API/FE ra host — chỉ cloudflared ra ngoài.
+# Chạy dev Postgres kèm cổng 5432 trên localhost: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-thutuc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Can dat POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: ${POSTGRES_DB:-thutuc_db}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-thutuc} -d ${POSTGRES_DB:-thutuc_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    mem_limit: 512m
+    networks:
+      - internal
+
+  be-api:
+    build:
+      context: ./thutuc-be
+      target: api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      MIGRATIONS_DIR: /app/src/db/migrations
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 25s
+    mem_limit: 512m
+    networks:
+      - internal
+
+  be-worker:
+    build:
+      context: ./thutuc-be
+      target: worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      BACKUP_DIR: /backups
+      BACKUP_RETAIN: ${BACKUP_RETAIN:-7}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      be-api:
+        condition: service_healthy
+    volumes:
+      - backups:/backups
+    mem_limit: 768m
+    networks:
+      - internal
+
+  fe-web:
+    build:
+      context: ./thutuc-fe
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4321
+      BE_API_INTERNAL_URL: http://be-api:3000
+    depends_on:
+      be-api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4321/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    mem_limit: 384m
+    networks:
+      - internal
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - fe-web
+      - be-api
+    mem_limit: 128m
+    networks:
+      - internal
+
+volumes:
+  pgdata:
+  backups:
+
+networks:
+  internal:
+    driver: bridge

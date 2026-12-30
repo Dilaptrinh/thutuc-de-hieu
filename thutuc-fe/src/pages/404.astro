@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ErrorPanel from '../components/ErrorPanel.astro';
+Astro.response.status = 404;
+---
+
+<BaseLayout title="Không tìm thấy trang" description="Đường dẫn không tồn tại." noindex>
+  <ErrorPanel
+    code="404"
+    title="Không tìm thấy trang"
+    message="Đường dẫn có thể đã thay đổi hoặc nội dung chưa được xuất bản. Hãy thử tìm thủ tục bằng ô tìm kiếm."
+  />
+</BaseLayout>

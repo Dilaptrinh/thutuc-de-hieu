@@ -1,0 +1,56 @@
+---
+import type { SiteSettings } from '../lib/types';
+
+interface Props {
+  settings: SiteSettings;
+}
+const { settings } = Astro.props;
+const siteName = settings.site_name || 'Thủ tục dễ hiểu';
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/tim-kiem', label: 'Tìm thủ tục' },
+  { href: '/cap-nhat', label: 'Cập nhật' },
+  { href: '/trang/gioi-thieu', label: 'Giới thiệu' },
+];
+const announcement = settings.announcement;
+const showAnnouncement = Boolean(announcement?.active && announcement.text && announcement.text.trim() !== '');
+---
+
+<header class="border-b border-line bg-paper">
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
+    <a href="/" class="text-[1.12rem] font-bold tracking-tight text-ink no-underline hover:text-accent">{siteName}</a>
+    <nav aria-label="Điều hướng chính">
+      <ul class="flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.92rem] font-medium">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  'no-underline hover:text-accent',
+                  path === item.href || path.startsWith(`${item.href}/`) ? 'text-accent' : 'text-ink-soft',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+  {
+    showAnnouncement && (
+      <div class="bg-accent-soft text-[0.9rem] text-accent-strong">
+        <div class="wrap py-2.5">
+          <span>{announcement!.text}</span>
+          {announcement!.href && (
+            <a href={announcement!.href} class="ml-2 font-semibold text-accent underline">
+              Xem thêm
+            </a>
+          )}
+        </div>
+      </div>
+    )
+  }
+</header>

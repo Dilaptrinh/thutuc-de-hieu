@@ -1,0 +1,34 @@
+{
+  "diff_summary": "Đề xuất mẫu offline cho thủ tục demo số 2.",
+  "severity": "MINOR",
+  "tree": {
+    "schema_version": 1,
+    "documents_pool": {
+      "to_khai": {
+        "plain_name": "Tờ khai đề nghị xác nhận cư trú",
+        "official_name": "Tờ khai đề nghị xác nhận thông tin về cư trú theo mẫu"
+      }
+    },
+    "start_node_id": "bat_dau",
+    "nodes": {
+      "bat_dau": {
+        "kind": "question",
+        "prompt": "Bạn muốn thực hiện theo cách nào?",
+        "options": [
+          { "label": "Trực tuyến", "add_docs": ["to_khai"], "next_node_id": "ket_qua" },
+          { "label": "Trực tiếp", "add_docs": [], "next_node_id": "ket_qua" }
+        ]
+      },
+      "ket_qua": {
+        "kind": "result",
+        "summary": "Chuẩn bị tờ khai đề nghị xác nhận thông tin về cư trú.",
+        "estimated_fee": "Theo quy định tại nguồn DVC",
+        "processing_time": "Theo quy định tại nguồn DVC",
+        "steps": [
+          { "order": 1, "title": "Chuẩn bị hồ sơ", "detail": "Điền tờ khai theo mẫu." },
+          { "order": 2, "title": "Nộp hồ sơ", "detail": "Nộp theo kênh đã chọn." }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@hono/zod-openapi@1.7.3'
+  - tsx@4.23.18

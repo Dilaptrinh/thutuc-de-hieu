@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LiveSearch from '../components/LiveSearch.tsx';
+import ErrorPanel from '../components/ErrorPanel.astro';
+import { fetchSettingsSafe, getCategories, getUpdatesSafe } from '../lib/api';
+import { getApiPublicUrl } from '../lib/server-env';
+import { formatDate, procedureCountLabel } from '../lib/format';
+import type { CategoryItem, SiteSettings, UpdateItem } from '../lib/types';
+
+let settings: SiteSettings = {};
+let categories: CategoryItem[] = [];
+let updates: UpdateItem[] = [];
+let unavailable = false;
+try {
+  settings = await fetchSettingsSafe();
+  if (Object.keys(settings).length === 0) unavailable = true;
+  [categories, updates] = await Promise.all([getCategories(), getUpdatesSafe(6)]);
+} catch {
+  unavailable = true;
+}
+
+if (unavailable) {
+  Astro.response.status = 503;
+}
+
+const siteName = settings.site_name || 'Thủ tục dễ hiểu';
+const hero = settings.hero ?? {
+  title: 'Biết cần chuẩn bị gì trước khi đi làm thủ tục',
+  description: 'Chọn trường hợp của bạn để xem hồ sơ cần chuẩn bị, phí, thời hạn và cách nộp.',
+};
+const shortcuts = settings.home_shortcuts ?? [];
+const apiBaseUrl = getApiPublicUrl();
+---
+
+<BaseLayout title="" description={hero.description || settings.tagline || 'Tra cứu thủ tục hành chính bằng cây quyết định và danh sách giấy tờ.'} canonicalPath="/">
+  {
+    unavailable ? (
+      <ErrorPanel
+        code="503"
+        title="Dữ liệu tạm thời chưa sẵn sàng"
+        message="Máy chủ dữ liệu đang bận hoặc đang cập nhật. Vui lòng thử lại sau ít phút; trong lúc chờ, bạn có thể tra cứu trực tiếp trên Cổng Dịch vụ công quốc gia."
+      />
+    ) : (
+      <>
+        <section class="pt-10 pb-4 sm:pt-16">
+          <div class="wrap">
+            <h1 class="max-w-3xl text-[2.15rem] font-bold leading-[1.12] sm:text-[3.1rem]">{hero.title}</h1>
+            {hero.description && <p class="mt-4 max-w-2xl text-[1.05rem] text-ink-soft sm:text-[1.12rem]">{hero.description}</p>}
+            <div class="mt-8 max-w-3xl">
+              <LiveSearch client:load apiBaseUrl={apiBaseUrl} />
+            </div>
+            {shortcuts.length > 0 && (
+              <div class="mt-9 max-w-3xl">
+                <p class="text-[0.88rem] font-medium text-muted">Mọi người hay tra cứu</p>
+                <ul class="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                  {shortcuts.map((shortcut) => (
+                    <li>
+                      <a class="group block no-underline" href={shortcut.href}>
+                        <span class="font-semibold text-ink group-hover:text-accent">{shortcut.label}</span>
+                        {shortcut.description && <span class="mt-0.5 block text-[0.88rem] text-ink-soft">{shortcut.description}</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section class="mt-14 sm:mt-20" aria-labelledby="categories-title">
+          <div class="wrap">
+            <div class="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id="categories-title" class="text-[1.6rem] font-bold sm:text-[1.9rem]">
+                Nhóm thủ tục
+              </h2>
+              <a class="link-accent text-[0.92rem]" href="/cap-nhat">
+                Xem cập nhật gần đây
+              </a>
+            </div>
+            <ul class="mt-5 grid gap-x-10 sm:grid-cols-2">
+              {categories.map((category) => (
+                <li class="border-t border-line">
+                  <a class="group flex items-baseline justify-between gap-4 py-4 no-underline" href={`/danh-muc/${category.slug}`}>
+                    <span>
+                      <span class="block text-[1.05rem] font-semibold text-ink group-hover:text-accent">{category.name}</span>
+                      {category.description && <span class="mt-1 block text-[0.9rem] text-ink-soft">{category.description}</span>}
+                    </span>
+                    <span class="shrink-0 text-[0.85rem] text-muted">{procedureCountLabel(category.procedure_count)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section class="mt-14 sm:mt-20" aria-labelledby="updates-title">
+          <div class="wrap">
+            <h2 id="updates-title" class="text-[1.6rem] font-bold sm:text-[1.9rem]">
+              Mới cập nhật
+            </h2>
+            {updates.length === 0 ? (
+              <p class="mt-4 text-ink-soft">Chưa có cập nhật nào được ghi nhận.</p>
+            ) : (
+              <ul class="mt-5">
+                {updates.map((update) => (
+                  <li class="border-t border-line py-4">
+                    <a class="text-[1.03rem] font-semibold text-ink no-underline hover:text-accent" href={`/thu-tuc/${update.procedure.slug}`}>
+                      {update.procedure.title}
+                    </a>
+                    <p class="mt-1 text-[0.88rem] text-muted">
+                      {update.procedure.category_name}
+                      {update.published_at ? ` · ${formatDate(update.published_at)}` : ''} · Phiên bản {update.version}
+                    </p>
+                    {update.change_summary && <p class="mt-1 max-w-3xl text-[0.93rem] text-ink-soft">{update.change_summary}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        <section class="mt-14 sm:mt-20" aria-labelledby="how-title">
+          <div class="wrap">
+            <div class="surface max-w-4xl p-6 sm:p-9">
+              <h2 id="how-title" class="text-[1.35rem] font-bold">
+                Cách dùng trang này
+              </h2>
+              <ol class="result-steps mt-5">
+                <li>
+                  <p class="font-semibold">Tìm thủ tục bạn cần</p>
+                  <p class="mt-1 text-[0.95rem] text-ink-soft">Gõ có dấu hoặc không dấu đều được, ví dụ “đổi bằng lái” hoặc “khai sinh”.</p>
+                </li>
+                <li>
+                  <p class="font-semibold">Chọn trường hợp của bạn</p>
+                  <p class="mt-1 text-[0.95rem] text-ink-soft">Trả lời vài câu hỏi để xem đúng giấy tờ, phí, thời hạn và cách nộp.</p>
+                </li>
+                <li>
+                  <p class="font-semibold">Tick giấy tờ đã có</p>
+                  <p class="mt-1 text-[0.95rem] text-ink-soft">Danh sách giấy tờ được lưu ngay trên trình duyệt của bạn, không gửi lên máy chủ.</p>
+                </li>
+              </ol>
+              <p class="mt-6 text-[0.92rem] text-ink-soft">
+                {settings.disclaimer || 'Công cụ cộng đồng hỗ trợ tra cứu tham khảo, không thuộc và không đại diện cho cơ quan nhà nước.'}{' '}
+                <a class="link-accent" href="/trang/gioi-thieu">
+                  Đọc thêm về {siteName}
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+      </>
+    )
+  }
+</BaseLayout>

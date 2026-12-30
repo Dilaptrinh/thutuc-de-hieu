@@ -1,0 +1,18 @@
+---
+interface Props {
+  code: string;
+  title: string;
+  message: string;
+}
+const { code, title, message } = Astro.props;
+---
+
+<section class="wrap py-20 sm:py-28">
+  <p class="text-[0.9rem] font-semibold text-accent">Lỗi {code}</p>
+  <h1 class="mt-2 max-w-2xl text-[2rem] font-bold sm:text-[2.6rem]">{title}</h1>
+  <p class="mt-4 max-w-2xl text-[1.02rem] text-ink-soft">{message}</p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <a class="btn" href="/">Về trang chủ</a>
+    <a class="btn btn-secondary" href="/tim-kiem">Tìm thủ tục</a>
+  </div>
+</section>

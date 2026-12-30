@@ -1,0 +1,39 @@
+{
+  "diff_summary": "Đề xuất mẫu offline cho kiểm thử CLI import.",
+  "severity": "MINOR",
+  "tree": {
+    "schema_version": 1,
+    "documents_pool": {
+      "to_khai": {
+        "plain_name": "Tờ khai đăng ký khai sinh",
+        "official_name": "Tờ khai đăng ký khai sinh theo mẫu quy định"
+      },
+      "giay_chung_sinh": {
+        "plain_name": "Giấy chứng sinh",
+        "official_name": "Giấy chứng sinh do cơ sở y tế cấp"
+      }
+    },
+    "start_node_id": "bat_dau",
+    "nodes": {
+      "bat_dau": {
+        "kind": "question",
+        "prompt": "Bạn muốn nộp hồ sơ theo cách nào?",
+        "options": [
+          { "label": "Nộp trực tuyến qua Cổng DVC", "add_docs": ["to_khai", "giay_chung_sinh"], "next_node_id": "ket_qua" },
+          { "label": "Nộp trực tiếp tại UBND cấp xã", "add_docs": ["to_khai"], "next_node_id": "ket_qua" }
+        ]
+      },
+      "ket_qua": {
+        "kind": "result",
+        "summary": "Chuẩn bị tờ khai đăng ký khai sinh và giấy chứng sinh trước khi nộp.",
+        "estimated_fee": "Theo quy định tại nguồn DVC",
+        "processing_time": "Theo quy định tại nguồn DVC",
+        "online_portal_url": "https://dichvucong.gov.vn/tra-cuu-thu-tuc",
+        "steps": [
+          { "order": 1, "title": "Chuẩn bị hồ sơ", "detail": "Điền tờ khai và chuẩn bị giấy chứng sinh." },
+          { "order": 2, "title": "Nộp hồ sơ", "detail": "Nộp trực tuyến hoặc tại UBND cấp xã." }
+        ]
+      }
+    }
+  }
+}

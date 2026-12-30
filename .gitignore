@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.taste-skill/
+backups/
+*.log
+.DS_Store
+thutuc-fe/.astro/
+coverage/

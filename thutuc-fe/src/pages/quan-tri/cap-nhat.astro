@@ -1,0 +1,12 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminApp from '../../components/admin/AdminApp.tsx';
+import { getApiPublicUrl } from '../../lib/server-env';
+
+const apiBaseUrl = getApiPublicUrl();
+const code = undefined;
+---
+
+<AdminLayout title="Cập nhật và job — Quản trị">
+  <AdminApp client:only="react" page="updates" code={code} apiBaseUrl={apiBaseUrl} />
+</AdminLayout>

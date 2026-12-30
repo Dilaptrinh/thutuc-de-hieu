@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ErrorPanel from '../../components/ErrorPanel.astro';
+import { ApiError, getCategories, getProcedures } from '../../lib/api';
+import { formatDate } from '../../lib/format';
+import type { CategoryItem, ProcedureListItem } from '../../lib/types';
+
+const slug = Astro.params.slug ?? '';
+let category: CategoryItem | null = null;
+let items: ProcedureListItem[] = [];
+let failure: 'not_found' | 'unavailable' | null = null;
+let total = 0;
+
+try {
+  const categories = await getCategories();
+  category = categories.find((item) => item.slug === slug) ?? null;
+  if (!category) {
+    failure = 'not_found';
+  } else {
+    const list = await getProcedures({ category: slug, limit: 50 });
+    items = list.items;
+    total = list.total;
+  }
+} catch (error) {
+  if (error instanceof ApiError && error.status === 404) failure = 'not_found';
+  else failure = 'unavailable';
+}
+if (failure === 'not_found') Astro.response.status = 404;
+if (failure === 'unavailable') Astro.response.status = 503;
+---
+
+<BaseLayout
+  title={category ? category.name : 'Không tìm thấy nhóm thủ tục'}
+  description={category?.description || 'Danh sách thủ tục theo nhóm.'}
+  canonicalPath={category ? `/danh-muc/${category.slug}` : undefined}
+  noindex={!category}
+>
+  {
+    failure === 'not_found' && (
+      <ErrorPanel code="404" title="Không tìm thấy nhóm thủ tục" message="Nhóm thủ tục không tồn tại hoặc đang tắt. Hãy thử tìm kiếm theo tên thủ tục." />
+    )
+  }
+  {
+    failure === 'unavailable' && (
+      <ErrorPanel code="503" title="Dữ liệu tạm thời chưa sẵn sàng" message="Không tải được danh sách thủ tục lúc này. Vui lòng thử lại sau ít phút." />
+    )
+  }
+  {
+    category && (
+      <section class="wrap pt-8 sm:pt-12">
+        <nav aria-label="Breadcrumb" class="text-[0.88rem] text-muted">
+          <a class="no-underline hover:text-accent" href="/">
+            Trang chủ
+          </a>
+          <span class="mx-2" aria-hidden="true">/</span>
+          <span class="text-ink-soft">{category.name}</span>
+        </nav>
+        <h1 class="mt-4 text-[2rem] font-bold sm:text-[2.6rem]">{category.name}</h1>
+        {category.description && <p class="mt-3 max-w-2xl text-[1.03rem] text-ink-soft">{category.description}</p>}
+        <p class="mt-2 text-[0.88rem] text-muted">{total} thủ tục</p>
+
+        {items.length === 0 ? (
+          <p class="mt-10 max-w-2xl text-ink-soft">
+            Nhóm này chưa có thủ tục nào được xuất bản. Bạn có thể tra cứu trực tiếp trên{' '}
+            <a class="link-accent" href="https://dichvucong.gov.vn/tra-cuu-thu-tuc" target="_blank" rel="noopener noreferrer">
+              Cổng Dịch vụ công quốc gia
+            </a>
+            .
+          </p>
+        ) : (
+          <ul class="mt-8 max-w-4xl">
+            {items.map((item) => (
+              <li class="border-t border-line py-5">
+                <a class="text-[1.15rem] font-semibold text-ink no-underline hover:text-accent" href={`/thu-tuc/${item.slug}`}>
+                  {item.title}
+                </a>
+                {item.summary && <p class="mt-1.5 max-w-3xl text-[0.95rem] text-ink-soft">{item.summary}</p>}
+                <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.84rem] text-muted">
+                  <span>Cập nhật {formatDate(item.updated_at)}</span>
+                  {!item.last_verified_at && <span>Chưa đối chiếu nguồn DVC</span>}
+                  {item.is_outdated_warning && <span class="font-medium text-warn-ink">Nguồn DVC vừa thay đổi</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+</BaseLayout>

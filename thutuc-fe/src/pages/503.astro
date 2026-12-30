@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ErrorPanel from '../components/ErrorPanel.astro';
+Astro.response.status = 503;
+---
+
+<BaseLayout title="Tạm thời chưa sẵn sàng" description="Hệ thống đang bảo trì hoặc quá tải." noindex>
+  <ErrorPanel
+    code="503"
+    title="Dữ liệu tạm thời chưa sẵn sàng"
+    message="Máy chủ dữ liệu đang bảo trì hoặc quá tải. Vui lòng thử lại sau ít phút; trong lúc chờ, bạn có thể tra cứu trực tiếp trên Cổng Dịch vụ công quốc gia."
+  />
+</BaseLayout>

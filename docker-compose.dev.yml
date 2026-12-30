@@ -1,0 +1,6 @@
+# Override CHỈ dùng trên máy dev: map Postgres ra localhost để chạy pnpm db:migrate/seed trên host.
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
